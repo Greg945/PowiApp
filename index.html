@@ -211,6 +211,24 @@ a.linkbtn{display:inline-block}
   .mg{padding:12px 10px 14px}.mg h2{font-size:17px}
   #toast{top:auto;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 120px);font-size:13.5px}
 }
+/* Gesetzesvorschlag */
+.lawdoc{background:var(--paper);color:#2a2a2a;border-radius:10px;padding:22px 22px 18px;box-shadow:0 6px 0 #b9ad8c,0 18px 40px rgba(0,0,0,.5);position:relative;margin-top:14px;
+  font-family:Georgia,"Times New Roman",serif}
+.lawdoc .kicker{font-family:"Trebuchet MS",sans-serif;font-weight:900;letter-spacing:.18em;color:#a3301f;font-size:13px;text-align:center}
+.lawdoc h1{margin:6px 0 4px;font-size:clamp(28px,7vw,46px);line-height:1.05;text-align:center}
+.lawdoc .full{text-align:center;color:#555;font-style:italic;font-size:15px;margin-bottom:12px}
+.lawdoc .short{font-family:"Trebuchet MS",sans-serif;font-weight:800;font-size:clamp(17px,4.2vw,22px);text-align:center;background:#ffe9a8;border-radius:8px;padding:10px 12px;margin:0 0 14px;line-height:1.3}
+.lawdoc .para{display:grid;grid-template-columns:130px 1fr;gap:10px;padding:8px 0;border-top:1px solid #d8cfb6;font-size:16px;line-height:1.45}
+.lawdoc .para b:first-child{font-size:15px}
+.lawdoc .meta{font-family:"Trebuchet MS",sans-serif;font-size:14px;line-height:1.5;margin-top:10px;border-top:2px solid #2a2a2a;padding-top:10px}
+.lawdoc .note{font-family:"Trebuchet MS",sans-serif;font-size:12px;color:#777;margin-top:8px}
+.lawdoc .seal{position:absolute;right:14px;top:12px;width:54px;height:54px;border-radius:50%;border:3px solid #a3301f;color:#a3301f;display:flex;align-items:center;justify-content:center;
+  font-size:30px;font-weight:900;transform:rotate(-12deg)}
+.lawmini{display:flex;gap:12px;align-items:center;background:var(--paper);color:#222;border-radius:10px;padding:12px 14px;margin-top:14px;box-shadow:0 4px 0 #b9ad8c;text-align:left;width:100%;border:none}
+.lawmini .ic{font-size:34px}
+.lawmini b{display:block;font-size:18px;font-family:Georgia,serif}
+.lawmini span{font-size:14px;color:#444}
+@media (max-width:600px){.lawdoc .seal{display:none}.lawdoc{padding:18px 14px}.lawdoc .para{grid-template-columns:1fr;gap:2px}}
 /* map */
 #mapov canvas{width:min(94vw,900px);height:auto;max-height:82vh;border:5px solid var(--edge);border-radius:14px;background:rgba(36,82,140,.88);display:block}
 </style>
@@ -256,6 +274,18 @@ const LOOK=(body,skin,hair,style,extra={})=>({body,skin:SK[skin],hair:HC[hair],s
 /* ---------- Level-Daten ---------- */
 const STEPS=["Ministerium","Bundesrat I","Bundestag: Ausschuss","Bundestag: Beschluss","Bundesrat II + VA","Ausfertigung"];
 const LAW="Recht-auf-Reparatur-Gesetz";
+const LAWDOC={
+  full:"Gesetz über ein Recht auf Reparatur von Elektrogeräten",
+  short:"Kaputte Handys, Laptops und Waschmaschinen sollen repariert statt weggeworfen werden.",
+  paras:[
+    ["§ 1 Ersatzteile","Hersteller müssen für Handys, Laptops, Fernseher und Haushaltsgeräte mindestens <b>7 Jahre lang Ersatzteile</b> anbieten."],
+    ["§ 2 Anleitungen","<b>Reparaturanleitungen</b> müssen kostenlos für alle verfügbar sein – auch für freie Werkstätten und Privatleute."],
+    ["§ 3 Faire Preise","Ersatzteile müssen zu <b>fairen Preisen</b> verkauft werden. Software darf Reparaturen nicht absichtlich blockieren."],
+    ["§ 4 Bußgeld","Wer sich nicht daran hält, muss ein <b>Bußgeld</b> zahlen."]],
+  why:"Jedes Jahr fallen in Deutschland riesige Mengen Elektroschrott an. Reparieren spart Rohstoffe, schont die Umwelt und das Geld der Verbraucher.",
+  who:"Bundesregierung (zuständiges Bundesministerium)",
+  note:"Ausgedacht für dieses Spiel – angelehnt an echte Debatten über ein „Recht auf Reparatur“ in Deutschland und der EU."
+};
 
 const LEVELS=[
 /* ------------------------------------------------ 1 */
@@ -780,7 +810,7 @@ function startLevel(i){
   const sp=W.rooms[L.spawn];
   G={i,L,px:sp.cx,py:sp.cy+40,face:1,phase:0,moving:false,done:{},prog:{},target:null,room:null,over:false,cam:{x:sp.cx,y:sp.cy},t:0,busy:false};
   for(const t of L.tasks){G.prog[t.id]=t.steps.map(()=>false);}
-  showIntro();
+  if(i===0)showLaw(showIntro);else showIntro();
 }
 
 function taskDone(t){return G.prog[t.id].every(Boolean);}
@@ -1197,6 +1227,8 @@ function showMenu(){
       h("div",{class:"n"},dn?"✓":String(i+1)),h("div",{},h("b",{},L.title),h("small",{},L.sub+" · "+L.art)),h("span",{class:"chk"},ok?"▶":"🔒"));}));
   showScr(
     h("div",{class:"logo"},"MISSION ",h("span",{},"GESETZ")),
+    h("button",{class:"lawmini",onclick:()=>showLaw(showMenu,"◀ Zurück zum Menü")},h("span",{class:"ic"},"📜"),
+      h("div",{},h("b",{},"Der Gesetzesvorschlag: "+LAW),h("span",{},LAWDOC.short+" "),h("span",{style:"color:#2f6fd6;font-weight:700"},"Ansehen ›"))),
     h("p",{class:"tag"},`Lauf durch Ministerium, Bundesrat und Bundestag, erledige Aufgaben, sammle Unterschriften – und bring das ${LAW} ins Bundesgesetzblatt!`),
     h("div",{class:"card2"},h("h3",{},"DEINE FIGUR"),h("div",{style:"display:flex;gap:14px;align-items:center;flex-wrap:wrap"},prev,h("div",{style:"flex:1;min-width:220px"},name,h("div",{style:"height:10px"}),colors))),
     h("div",{class:"card2"},h("h3",{},"LEVEL – DIE SCHRITTE DER GESETZGEBUNG"),lv,
@@ -1206,6 +1238,20 @@ function showMenu(){
   );
 }
 
+function lawDoc(){
+  return h("div",{class:"lawdoc"},h("div",{class:"seal"},"§"),h("div",{class:"kicker"},"DER GESETZESVORSCHLAG"),h("h1",{},LAW),h("div",{class:"full"},LAWDOC.full),
+    h("p",{class:"short"},"Darum geht's: "+LAWDOC.short),
+    ...LAWDOC.paras.map(([a,b])=>h("div",{class:"para"},h("b",{},a),h("span",{html:b}))),
+    h("div",{class:"meta",html:"<b>Warum?</b> "+LAWDOC.why+"<br><b>Wer schlägt es vor?</b> "+LAWDOC.who}),
+    h("div",{class:"note"},LAWDOC.note));
+}
+function lawMini(){return h("button",{class:"lawmini",onclick:()=>showLaw(()=>showIntro())},h("span",{class:"ic"},"📜"),
+  h("div",{},h("b",{},LAW),h("span",{},LAWDOC.short+" "),h("span",{style:"color:#2f6fd6;font-weight:700"},"Ganzen Vorschlag ansehen ›")));}
+function showLaw(next,label="Mission annehmen ▶"){
+  const go=h("button",{class:"btn go",style:"min-width:240px;font-size:18px",onclick:()=>{sfx.click();next();}},label);
+  showScr(h("div",{class:"center lvlno"},G?"LEVEL "+(G.i+1)+" / "+LEVELS.length:"MISSION GESETZ"),lawDoc(),h("div",{class:"row",style:"margin-top:20px"},go));
+  setTimeout(()=>go.focus({preventScroll:true}),50);
+}
 function showIntro(){
   if(innerWidth<600)$("tasklist").classList.add("min");
   const L=G.L;
@@ -1213,12 +1259,12 @@ function showIntro(){
   const go=h("button",{class:"btn go",style:"min-width:220px;font-size:18px",onclick:()=>{sfx.click();hideScr();$("hud").classList.remove("hidden");updateHUD();G.room=null;
     toast("🎯 Finde die <b>gelben</b> Stellen und Personen mit <b>!</b>",3500);}},"LOS GEHT'S ▶");
   showScr(h("div",{class:"center lvlno"},"LEVEL "+(G.i+1)+" / "+LEVELS.length),h("div",{class:"bigtitle",style:"font-size:clamp(28px,7vw,52px)"},L.title),
-    h("p",{class:"tag",style:"margin:0 auto"},L.sub+" · "+L.art),cvs,track(G.i),
+    h("p",{class:"tag",style:"margin:0 auto"},L.sub+" · "+L.art),lawMini(),cvs,track(G.i),
     h("div",{class:"card2"},h("p",{style:"margin:0 0 10px;line-height:1.5;font-size:15.5px"},L.intro),
       h("b",{},"Deine Aufgaben:"),h("ul",{class:"recap"},L.tasks.map(t=>h("li",{},t.name+(t.needs?" 🔒":""))))),
     h("div",{class:"row",style:"margin-top:16px"},go));
   drawCrew(cvs,[LOOK(save.color,0,"brown","short",{tie:"#1d2430"}),...L.st.filter(s=>s.npc).slice(0,4).map(s=>s.npc.look)]);
-  setTimeout(()=>go.focus(),50);
+  setTimeout(()=>go.focus({preventScroll:true}),50);
 }
 function drawCrew(cvs,looks){const x=cvs.getContext("2d");x.clearRect(0,0,cvs.width,cvs.height);x.save();x.scale(2,2);
   const n=looks.length,mid=(n-1)/2;
@@ -1249,6 +1295,7 @@ function showPause(){
   p.append(h("div",{class:"answers"},
     h("button",{class:"btn go",onclick:closeOv},"▶ Weiterspielen"),
     h("button",{class:"btn",onclick:()=>{toggleMap(true);closeOv();}},"🗺️ Karte"),
+    h("button",{class:"btn",onclick:()=>{closeOv();showLaw(()=>{hideScr();$("hud").classList.remove("hidden");},"▶ Zurück ins Spiel");}},"📜 Gesetzesvorschlag ansehen"),
     h("button",{class:"btn",onclick:()=>{muted=!muted;closeOv();toast(muted?"🔇 Ton aus":"🔊 Ton an");}},muted?"🔊 Ton an":"🔇 Ton aus"),
     h("button",{class:"btn",onclick:()=>{closeOv();startLevel(G.i);}},"↻ Level neu starten"),
     h("button",{class:"btn warn",onclick:()=>{closeOv();showMenu();}},"⏏ Hauptmenü")),

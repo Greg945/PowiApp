@@ -111,6 +111,10 @@ header h1 span{color:var(--muted);font-weight:500}
 .steps i.done{background:var(--ok);border-color:var(--ok)}
 .steps i.cur{background:var(--accent);border-color:var(--accent)}
 .lage{background:var(--surface2);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:10px;padding:12px 14px}
+.law{background:var(--surface);border:2px solid var(--accent);border-radius:12px;padding:12px 14px}
+.law .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);font-weight:700;margin-bottom:2px}
+.law b{font-size:18px;line-height:1.3}
+.case .law-s{color:var(--text);font-size:14px;font-weight:600}
 .lage .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;margin-bottom:2px}
 .question{font-weight:700;font-size:17px;margin:2px 0 0}
 .choices{display:flex;flex-direction:column;gap:8px}
@@ -350,7 +354,7 @@ const S_ABG = {at:"abg",ev:"Die Fraktion hat ihren Gesetzentwurf fertig ausgearb
   wrong:{br_init:"Nur Regierungsentwürfe müssen erst zum Bundesrat. Abgeordnete bringen ihre Entwürfe direkt im Bundestag ein.",breg_init:"Die Fraktion braucht die Bundesregierung nicht – sie hat ein eigenes Initiativrecht."}};
 
 const CASES = [
-  {id:"c1",title:"Der glatte Weg",lvl:"leicht",type:"e",start:"breg_init",
+  {id:"c1",law:"Gesetz zur Erhöhung des Mindestlohns",title:"Der glatte Weg",lvl:"leicht",type:"e",start:"breg_init",
    intro:"Die Bundesregierung will den gesetzlichen Mindestlohn erhöhen. Das Gesetz ändert nur Bundesrecht und berührt weder die Finanzen noch die Verwaltung der Länder.",
    typeWhy:"Einspruchsgesetz – das ist der Regelfall. Zustimmungsgesetze sind nur die Gesetze, bei denen das Grundgesetz die Zustimmung des Bundesrats ausdrücklich verlangt (z. B. bei Länderfinanzen, Verwaltung der Länder oder Grundgesetzänderungen).",
    steps:[S_BREG_BR,S_BR_BT,S_BT,
@@ -358,7 +362,7 @@ const CASES = [
      why:"Bei Einspruchsgesetzen kann der Bundesrat nur Einspruch einlegen, wenn er vorher binnen 3 Wochen den Vermittlungsausschuss anruft. Tut er das nicht, ist das Gesetz zustande gekommen (Art. 77 II, Art. 78).",
      wrong:{br2a:"Eine Abstimmung über die Zustimmung gibt es nur bei Zustimmungsgesetzen.",va:"Niemand hat den Vermittlungsausschuss angerufen."}},
     S_BREG,S_BP]},
-  {id:"c2",title:"Mehr Netto vom Brutto",lvl:"leicht",type:"z",start:"abg",
+  {id:"c2",law:"Gesetz zur Erhöhung des Grundfreibetrags bei der Einkommensteuer",title:"Mehr Netto vom Brutto",lvl:"leicht",type:"z",start:"abg",
    intro:"Eine Bundestagsfraktion will den Grundfreibetrag bei der Einkommensteuer erhöhen. Die Einkommensteuer fließt teils dem Bund, teils den Ländern und Gemeinden zu.",
    typeWhy:"Zustimmungsgesetz: Steuergesetze, deren Aufkommen ganz oder teilweise den Ländern (oder Gemeinden) zufließt, brauchen die Zustimmung des Bundesrats (Art. 105 III).",
    steps:[S_ABG,S_BT,
@@ -369,7 +373,7 @@ const CASES = [
      why:"Nötig ist die absolute Mehrheit, also mindestens 35 von 69 Stimmen. 41 reichen: Der Bundesrat stimmt zu, das Gesetz ist zustande gekommen (Art. 78).",
      wrong:{fail:"Rechne nach: 41 von 69 Stimmen sind mehr als die Hälfte (35)."}},
     S_BREG,S_BP]},
-  {id:"c3",title:"Einspruch!",lvl:"mittel",type:"e",start:"breg_init",
+  {id:"c3",law:"Gesetz für mehr Datenschutz bei Smartphone-Apps",title:"Einspruch!",lvl:"mittel",type:"e",start:"breg_init",
    intro:"Die Bundesregierung will strengere Datenschutzregeln für Smartphone-Apps. Die Länder müssen dafür weder zahlen noch ihre Verwaltung umstellen.",
    typeWhy:"Einspruchsgesetz – der Regelfall. Nichts im Gesetz löst eine Zustimmungspflicht nach dem Grundgesetz aus.",
    steps:[S_BREG_BR,S_BR_BT,S_BT,
@@ -386,7 +390,7 @@ const CASES = [
      why:"380 ≥ 316: Der Einspruch ist zurückgewiesen, das Gesetz zustande gekommen (Art. 77 IV, Art. 78).",
      wrong:{fail:"Rechne nach: 380 Stimmen sind mehr als die nötigen 316."}},
     S_BREG,S_BP]},
-  {id:"c4",title:"Die Zwei-Drittel-Hürde",lvl:"mittel",type:"e",start:"abg",
+  {id:"c4",law:"Gesetz für ein strengeres Lobbyregister",title:"Die Zwei-Drittel-Hürde",lvl:"mittel",type:"e",start:"abg",
    intro:"Eine Fraktion will ein strengeres Lobbyregister für Bundestag und Bundesregierung. Länder sind davon nicht betroffen.",
    typeWhy:"Einspruchsgesetz – es regelt nur Angelegenheiten des Bundes. Das ist der Regelfall.",
    steps:[S_ABG,S_BT,
@@ -405,7 +409,7 @@ const CASES = [
     {at:"bt4",ev:"Bei einem 2/3-Einspruch braucht der Bundestag 2/3 der abgegebenen Stimmen (mindestens aber 316). Ergebnis: 390 Ja, 230 Nein.",q:"Was ist das Ergebnis?",to:"fail",edge:"o2",
      why:"390 von 620 abgegebenen Stimmen sind nur 63 % – nötig wären 414 (zwei Drittel). Der Einspruch bleibt bestehen, das Gesetz ist gescheitert.",
      wrong:{breg:"Rechne nach: Zwei Drittel von 620 Stimmen sind 414. 390 reichen nicht."}}]},
-  {id:"c5",title:"Die Länder ergreifen die Initiative",lvl:"mittel",type:"z",start:"br_init",
+  {id:"c5",law:"Gesetz zur Vereinfachung digitaler Behördengänge",title:"Die Länder ergreifen die Initiative",lvl:"mittel",type:"z",start:"br_init",
    intro:"Mehrere Länder wollen digitale Behördengänge vereinfachen. Das Bundesgesetz soll den Behörden der Länder ein einheitliches Verwaltungsverfahren vorschreiben – ohne dass die Länder davon abweichen dürfen.",
    typeWhy:"Zustimmungsgesetz: Regelt der Bund das Verwaltungsverfahren der Länder ohne Abweichungsmöglichkeit, muss der Bundesrat zustimmen (Art. 84 I S. 5, 6).",
    steps:[
@@ -428,7 +432,7 @@ const CASES = [
     {at:"br2a",ev:"Der Bundesrat stimmt mit 52 von 69 Stimmen zu.",q:"Wie geht es weiter?",to:"breg",edge:"z2",
      why:"Mit der Zustimmung ist das Gesetz zustande gekommen (Art. 78).",wrong:{fail:"52 von 69 – das ist eine klare Mehrheit."}},
     S_BREG,S_BP]},
-  {id:"c6",title:"Der Rettungsversuch",lvl:"schwer",type:"z",start:"breg_init",
+  {id:"c6",law:"Gesetz zur Neuverteilung der Umsatzsteuer zwischen Bund und Ländern",title:"Der Rettungsversuch",lvl:"schwer",type:"z",start:"breg_init",
    intro:"Die Bundesregierung will die Verteilung der Umsatzsteuer zwischen Bund und Ländern neu regeln – zugunsten des Bundes.",
    typeWhy:"Zustimmungsgesetz: Die Anteile von Bund und Ländern an der Umsatzsteuer werden durch ein Bundesgesetz festgelegt, das der Zustimmung des Bundesrats bedarf (Art. 106 III).",
    steps:[S_BREG_BR,S_BR_BT,S_BT,
@@ -444,7 +448,7 @@ const CASES = [
     {at:"br2a",ev:"Die Länder bleiben hart: Nur 30 von 69 Stimmen sind für das Gesetz.",q:"Was ist das Ergebnis?",to:"fail",edge:"z1",extra:["bt4"],
      why:"30 < 35: keine Zustimmung – das Gesetz ist gescheitert. Anders als einen Einspruch kann der Bundestag ein fehlendes Ja des Bundesrats NICHT überstimmen!",
      wrong:{breg:"30 von 69 ist keine Mehrheit.",bt4:"Überstimmen kann der Bundestag nur einen Einspruch – kein fehlendes Ja bei Zustimmungsgesetzen!"}}]},
-  {id:"c7",title:"Der Kompromiss",lvl:"schwer",type:"e",start:"abg",
+  {id:"c7",law:"Gesetz über eine Pfandpflicht für alle Getränkeverpackungen",title:"Der Kompromiss",lvl:"schwer",type:"e",start:"abg",
    intro:"Eine Fraktion will eine Pfandpflicht für alle Getränkeverpackungen. Die Länder müssen dafür weder zahlen noch ihre Verwaltung umbauen.",
    typeWhy:"Einspruchsgesetz – keine der Zustimmungspflichten des Grundgesetzes ist berührt. Das ist der Regelfall.",
    steps:[S_ABG,S_BT,
@@ -461,7 +465,7 @@ const CASES = [
      why:"Ohne Einspruch ist das Gesetz zustande gekommen (Art. 78).",
      wrong:{bt4:"Der Bundestag muss nur einen Einspruch zurückweisen – es gibt keinen."}},
     S_BREG,S_BP]},
-  {id:"c8",title:"Zu teuer!",lvl:"schwer",type:"z",start:"abg",
+  {id:"c8",law:"Gesetz zur Einführung eines Familiengelds",title:"Zu teuer!",lvl:"schwer",type:"z",start:"abg",
    intro:"Die Koalitionsfraktionen wollen ein neues Familiengeld. Die Länder sollen es auszahlen und einen Teil der Kosten selbst tragen.",
    typeWhy:"Zustimmungsgesetz: Bundesgesetze, die die Länder zu Geldleistungen an Bürger verpflichten, deren Kosten die Länder tragen müssen, brauchen die Zustimmung des Bundesrats (Art. 104a IV).",
    steps:[S_ABG,S_BT,
@@ -627,7 +631,7 @@ function showMenu(){
     const st=save.stars[c.id]||0;
     box.append(h("button",{class:"case",onclick:()=>startCase(i)},
       h("div",{class:"top"},h("span",{class:"num"},"Fall "+(i+1)),h("span",{class:"tag "+c.lvl},c.lvl)),
-      h("h3",{},c.title),h("p",{},c.intro),
+      h("h3",{},c.title),h("p",{class:"law-s"},"📜 "+c.law),h("p",{},c.intro),
       h("div",{class:"top"},starStr(st),h("span",{class:"num"},st?"nochmal spielen →":"spielen →"))));
   });
   updateHeader();
@@ -703,11 +707,13 @@ function render(){
   paintEdges(); paintNodes(); panel.innerHTML="";
   const c=G.c, total=c.steps.length+1, done=G.i+1+(G.answered?1:0);
   panel.append(h("div",{class:"casehead"},h("h2",{},c.title),h("small",{},"Fall "+(G.ci+1)+" · "+c.lvl+(G.usedHelp?" · 💡":""))));
+  if(G.i>=0&&!G.finished)panel.append(h("div",{class:"typehint",style:"margin:0"},"📜 "+c.law));
   panel.append(h("div",{class:"steps"},...Array.from({length:total},(_,k)=>h("i",{class:k<done?"done":k===done?"cur":""}))));
   if(G.finished){renderResult();refocus();return;}
   const stage=h("div",{class:"stage"});
   panel.append(stage);
   if(G.i===-1){
+    stage.append(h("div",{class:"law"},h("div",{class:"lbl"},"📜 Darum geht es – dieses Gesetz soll entstehen"),h("b",{},c.law)));
     stage.append(h("div",{class:"lage"},h("div",{class:"lbl"},"📰 Der Fall"),c.intro));
     stage.append(h("p",{class:"question"},"Welche Art von Gesetz ist das?"));
     stage.append(h("p",{class:"typehint",style:"margin:-6px 0 0"},"Tipp: Die Zustimmung des Bundesrats ist nur nötig, wenn das Grundgesetz es ausdrücklich verlangt."));
