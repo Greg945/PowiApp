@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#0d111a">
 <title>Mission Gesetz</title>
 <style>
@@ -10,11 +10,12 @@
   --bg:#0d111a; --panel:#2b313d; --panel2:#3a4150; --edge:#0b0d12; --text:#f3f5f8; --muted:#a9b2c2;
   --yellow:#ffd84a; --green:#3ddc6f; --red:#e5484d; --cyan:#5fd7ff; --paper:#f6f0dd;
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+/* manipulation: Scrollen ja, Doppeltipp-Zoom nein (touch-action wird nicht vererbt, darum für alle Elemente) */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);
   font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
 button{font:inherit;color:inherit;cursor:pointer}
-#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .hidden{display:none!important}
 
 /* ---------- HUD ---------- */
@@ -182,7 +183,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .colors{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .colors button{width:38px;height:38px;border-radius:50%;border:3px solid var(--edge)}
 .colors button.on{outline:3px solid #fff;outline-offset:2px}
-.nameIn{background:#151922;border:3px solid var(--edge);border-radius:8px;color:#fff;padding:8px 10px;font:inherit;font-weight:700;width:170px}
+.nameIn{background:#151922;border:3px solid var(--edge);border-radius:8px;color:#fff;padding:8px 10px;font:inherit;font-weight:700;width:170px;font-size:16px}
 .levels{display:grid;gap:8px}
 .lv{display:flex;align-items:center;gap:12px;background:#222834;border:3px solid var(--edge);border-radius:10px;padding:10px 12px;text-align:left;width:100%}
 .lv .n{flex:none;width:40px;height:40px;border-radius:50%;background:#2f6fd6;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;border:3px solid var(--edge)}
@@ -1452,6 +1453,22 @@ function showPause(){
     h("div",{class:"feedback",style:"margin-top:14px"},h("b",{},"Tipp: "),"Aufgaben mit 🔒 werden frei, wenn du die anderen erledigt hast. Personen ohne festen Platz laufen herum – schau auf der Karte nach oder such sie in den Fluren."));
   openOv(p);
 }
+
+/* ---------- Kein versehentliches Zoomen auf dem Handy ---------- */
+// iOS Safari ignoriert user-scalable=no – Pinch-Gesten und Doppeltipps darum selbst abfangen.
+["gesturestart","gesturechange","gestureend"].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault();},{passive:false});
+let lastTouchEnd=0;
+document.addEventListener("touchend",e=>{const now=Date.now();
+  if(now-lastTouchEnd<350&&e.cancelable&&!e.target.closest("input,textarea")){e.preventDefault();e.target.click&&e.target.click();}
+  lastTouchEnd=now;},{passive:false});
+document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});
+// Falls doch gezoomt wurde: Zoom zurücksetzen (Viewport kurz neu setzen)
+function resetZoom(){const vv=window.visualViewport;if(!vv||vv.scale<=1.01)return;
+  const m=document.querySelector('meta[name=viewport]');const c=m.content;
+  m.content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no";
+  setTimeout(()=>{m.content=c;},300);}
+if(window.visualViewport)visualViewport.addEventListener("resize",()=>{clearTimeout(resetZoom.t);resetZoom.t=setTimeout(resetZoom,400);});
 
 window.__mg={LEVELS,LV,startLevel,get G(){return G;},get W(){return W;},freeAt,buildWorld,setW:w=>{W=w;},completeStep,availSteps};
 showMenu();
